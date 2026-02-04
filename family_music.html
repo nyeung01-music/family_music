@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我們的音樂記憶 - 私人彈唱庫</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap');
+        body {
+            font-family: 'Noto Serif TC', serif;
+            background-color: #f8f5f2;
+        }
+        .video-card:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+        .hero-bg {
+            background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('https://files.oaiusercontent.com/file-AVZpb2pXeMBsDTBYXIHd7LlGr');
+            background-size: cover;
+            background-position: center 30%;
+        }
+    </style>
+</head>
+<body class="text-stone-800">
+
+    <!-- 頂部視覺區 (Hero Section) -->
+    <header class="hero-bg h-[40vh] flex items-center justify-center text-center text-white relative shadow-2xl">
+        <div class="px-6">
+            <h1 class="text-4xl md:text-5xl font-bold tracking-[0.2em] mb-4 drop-shadow-lg">我們的音樂記憶</h1>
+            <p class="text-lg md:text-xl font-light tracking-widest opacity-90 drop-shadow-md">旋律中的時光紀錄 ‧ 僅供家人觀賞</p>
+        </div>
+        <div class="absolute bottom-4 right-6 opacity-50 text-2xl">🎹 🎸 🎤</div>
+    </header>
+
+    <!-- 導航與搜尋欄 -->
+    <nav class="bg-stone-900 text-stone-100 p-4 shadow-xl sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <button onclick="goBack()" class="flex items-center gap-1 px-3 py-1 rounded border border-stone-600 hover:bg-stone-800 hover:border-amber-500 transition text-sm text-stone-400 hover:text-amber-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    返回
+                </button>
+                <div class="text-xl font-bold tracking-widest flex items-center gap-2">
+                    <span class="text-amber-500">PRIVATE</span> MUSIC VAULT
+                </div>
+            </div>
+            
+            <div class="flex gap-4 items-center">
+                <input type="text" id="searchInput" placeholder="搜尋歌名、標籤或感悟..." 
+                    class="px-4 py-2 rounded-full text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500 w-64 text-sm">
+            </div>
+        </div>
+    </nav>
+
+    <!-- 篩選器 -->
+    <div class="max-w-6xl mx-auto px-6 py-8">
+        <div class="flex flex-wrap gap-3 mb-8 justify-center" id="filterContainer">
+            <button class="filter-btn bg-amber-700 text-white px-6 py-2 rounded-full shadow-md hover:bg-amber-800 transition" data-filter="all">全部回憶</button>
+            <button class="filter-btn bg-white border border-stone-300 px-6 py-2 rounded-full shadow-sm hover:bg-stone-100 transition text-sm" data-filter="吉他">吉他</button>
+            <button class="filter-btn bg-white border border-stone-300 px-6 py-2 rounded-full shadow-sm hover:bg-stone-100 transition text-sm" data-filter="合唱團">合唱團</button>
+            <button class="filter-btn bg-white border border-stone-300 px-6 py-2 rounded-full shadow-sm hover:bg-stone-100 transition text-sm" data-filter="70-80年代">70-80年代</button>
+            <button class="filter-btn bg-white border border-stone-300 px-6 py-2 rounded-full shadow-sm hover:bg-stone-100 transition text-sm" data-filter="90年代以後">90年代以後</button>
+            <button class="filter-btn bg-white border border-stone-300 px-6 py-2 rounded-full shadow-sm hover:bg-stone-100 transition text-sm" data-filter="其他歌曲">其他歌曲</button>
+        </div>
+
+        <div id="videoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+
+    <!-- 播放模態框 -->
+    <div id="videoModal" class="fixed inset-0 bg-black bg-opacity-90 z-[60] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="relative w-full max-w-4xl flex flex-col items-center">
+            <div class="w-full flex justify-end mb-2 gap-4">
+                <a id="externalLink" href="#" target="_blank" class="text-amber-400 text-sm flex items-center gap-1 bg-white/10 px-3 py-1 rounded hover:bg-white/20 transition">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5zM5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"/></svg>
+                    無法播放？去 YouTube 觀看
+                </a>
+                <button onclick="closeModal()" class="text-white text-3xl leading-none hover:text-amber-500 transition">&times;</button>
+            </div>
+            <div class="w-full aspect-video">
+                <iframe id="modalIframe" class="w-full h-full rounded-lg shadow-2xl" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-20 py-16 bg-stone-900 text-center text-stone-500 text-sm">
+        <div class="max-w-xs mx-auto mb-6 border-t border-stone-800 pt-6"></div>
+        <p class="mb-2 tracking-widest text-stone-400 font-bold">我們的家庭音樂時光</p>
+        <p class="opacity-60 italic">"每一首歌，都是一段故事的註解。"</p>
+    </footer>
+
+    <script>
+        const videoData = [
+            { 
+                id: "bDhAvWx-tsk", 
+                title: "朋友 - 合唱紀錄", 
+                date: "2024-02-04", 
+                tags: ["合唱團", "90年代以後"], 
+                desc: "「朋友一生一起走」，這份情誼和歌聲一樣珍貴。" 
+            },
+            { 
+                id: "dQw4w9WgXcQ", 
+                title: "吉他彈唱練習", 
+                date: "2024-01-15", 
+                tags: ["吉他", "90年代以後"], 
+                desc: "在晚霞美麗的時刻，想起這首老歌。" 
+            }
+        ];
+
+        const videoGrid = document.getElementById('videoGrid');
+        const searchInput = document.getElementById('searchInput');
+        const videoModal = document.getElementById('videoModal');
+        const modalIframe = document.getElementById('modalIframe');
+        const externalLink = document.getElementById('externalLink');
+
+        function goBack() {
+            if (searchInput.value !== "") {
+                searchInput.value = "";
+                renderVideos(videoData);
+                resetFilterButtons();
+                return;
+            }
+            const activeBtn = document.querySelector('.filter-btn.bg-amber-700');
+            if (activeBtn && activeBtn.dataset.filter !== 'all') {
+                renderVideos(videoData);
+                resetFilterButtons();
+                return;
+            }
+            if (window.history.length > 1) window.history.back();
+        }
+
+        function resetFilterButtons() {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('bg-amber-700', 'text-white');
+                b.classList.add('bg-white', 'text-stone-800');
+                if(b.dataset.filter === 'all') {
+                    b.classList.add('bg-amber-700', 'text-white');
+                    b.classList.remove('bg-white', 'text-stone-800');
+                }
+            });
+        }
+
+        function renderVideos(data) {
+            if (data.length === 0) {
+                videoGrid.innerHTML = `<div class="col-span-full text-center py-20 text-stone-400 italic">目前沒有找到符合的曲目...</div>`;
+                return;
+            }
+            videoGrid.innerHTML = data.map(v => `
+                <div class="video-card bg-white rounded-xl overflow-hidden shadow-md cursor-pointer border border-stone-200" onclick="openModal('${v.id}')">
+                    <div class="relative">
+                        <img src="https://img.youtube.com/vi/${v.id}/maxresdefault.jpg" 
+                             onerror="this.src='https://img.youtube.com/vi/${v.id}/0.jpg'" 
+                             alt="${v.title}" class="w-full h-52 object-cover">
+                        <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-20 hover:bg-opacity-50 transition-all duration-500">
+                            <div class="w-14 h-14 rounded-full border-2 border-white flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white ml-1" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            ${v.tags.map(t => `<span class="text-[10px] tracking-tighter bg-amber-50 px-2 py-0.5 rounded border border-amber-100 text-amber-800 font-bold uppercase">${t}</span>`).join('')}
+                        </div>
+                        <h3 class="font-bold text-xl mb-2 text-stone-800">${v.title}</h3>
+                        <p class="text-xs text-stone-400 mb-4">📅 ${v.date}</p>
+                        <p class="text-sm text-stone-600 leading-relaxed italic line-clamp-2">「 ${v.desc} 」</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openModal(id) {
+            // 嘗試使用 origin 參數幫助網域辨識，並加入 enablejsapi=1
+            const embedUrl = `https://www.youtube.com/embed/${id}?rel=0&autoplay=1&enablejsapi=1&origin=${window.location.origin}`;
+            modalIframe.src = embedUrl;
+            externalLink.href = `https://www.youtube.com/watch?v=${id}`;
+            videoModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            videoModal.classList.add('hidden');
+            modalIframe.src = "";
+            document.body.style.overflow = 'auto';
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = videoData.filter(v => 
+                v.title.toLowerCase().includes(term) || 
+                v.desc.toLowerCase().includes(term) ||
+                v.tags.some(t => t.includes(term))
+            );
+            renderVideos(filtered);
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-amber-700', 'text-white');
+                    b.classList.add('bg-white', 'text-stone-800');
+                });
+                btn.classList.add('bg-amber-700', 'text-white');
+
+                if(filter === 'all') {
+                    renderVideos(videoData);
+                } else {
+                    const filtered = videoData.filter(v => v.tags.includes(filter));
+                    renderVideos(filtered);
+                }
+            });
+        });
+
+        renderVideos(videoData);
+    </script>
+</body>
+</html>
